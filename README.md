@@ -118,6 +118,7 @@ olist-ecommerce-analysis/
 ├── olist_dashboard.pbix
 ├── schema.sql
 ├── load_data.sql
+├── .gitattributes
 ├── .gitignore
 └── README.md
 ```
