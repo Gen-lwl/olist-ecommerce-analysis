@@ -1,0 +1,11 @@
+# Data files (download from Kaggle)
+data/
+*.csv
+
+# Virtual env / Python if any
+.venv/
+__pycache__/
+
+# OS / editor
+.DS_Store
+Thumbs.db
