@@ -101,8 +101,7 @@ Built using a **normalized multi-fact relational model** connected to local Post
 ## Repository Structure
 
 ```text
-olist-sql-analysis/
-├── data/                                  # Local only — download CSVs from Kaggle (ignored in Git)
+olist-ecommerce-analysis/
 ├── queries/
 │   ├── 01_monthly_revenue_trend.sql
 │   ├── 02_top_categories_revenue_share.sql
@@ -127,41 +126,69 @@ olist-sql-analysis/
 
 ## How to Reproduce
 
-### 1. Database setup (PostgreSQL)
+### 1. Download the dataset and create the `data/` folder
 
-Requirements: PostgreSQL installed locally, plus the 8 Olist CSVs placed in a `data/` folder (see [Dataset](#dataset)).
+The CSV files are excluded from this repository to keep it lightweight. In the project root (the same folder as `schema.sql` and `load_data.sql`), create a folder named **`data`**:
 
-Using the command line (`psql`) — recommended because it works across Windows, macOS, and Linux:
+```text
+olist-ecommerce-analysis/
+└── data/
+```
+
+Download the dataset from [Kaggle — Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), extract the ZIP, and place these **8 CSV files** inside `data/` using their exact filenames:
+
+```text
+data/
+├── olist_customers_dataset.csv
+├── olist_orders_dataset.csv
+├── olist_order_items_dataset.csv
+├── olist_products_dataset.csv
+├── olist_order_payments_dataset.csv
+├── olist_order_reviews_dataset.csv
+├── olist_sellers_dataset.csv
+└── product_category_name_translation.csv
+```
+
+> `olist_geolocation_dataset.csv` is not required for this analysis and can be left out.
+
+### 2. Database setup (PostgreSQL)
+
+Make sure PostgreSQL is installed and running locally.
+
+#### Option A — Command line (`psql`, recommended)
+
+Run from the project root so the relative `data/...` paths in `load_data.sql` resolve correctly:
 
 ```bash
-# 1. Create the database (from any terminal with psql available)
+# 1. Create the database
 createdb -U postgres olist
 # or inside psql: CREATE DATABASE olist;
 
-# 2. Create the 8 tables
+# 2. Create the tables
 psql -U postgres -d olist -f schema.sql
 
-# 3. Load the CSVs into the tables
+# 3. Load the 8 CSVs into the tables
 psql -U postgres -d olist -f load_data.sql
 ```
 
-*(If `createdb`/`psql` is not on your PATH on Windows, use the **SQL Shell (psql)** app installed with PostgreSQL, or add `C:\Program Files\PostgreSQL\<version>\bin` to PATH.)*
+*(On Windows, if `psql` is not on your PATH, use the **SQL Shell (psql)** app installed with PostgreSQL, or add `C:\Program Files\PostgreSQL\<version>\bin` to PATH.)*
 
-Using a GUI client (pgAdmin, DBeaver, DataGrip, VS Code PostgreSQL extension, etc.) — alternative:
+#### Option B — GUI client (pgAdmin, DBeaver, DataGrip, VS Code PostgreSQL extension)
 
 1. Create a database named `olist`.
-2. Open and execute `schema.sql` against `olist`.
-3. Import each CSV into its matching table using the client’s CSV import wizard (Format: CSV, Header: Yes, Delimiter: `,`, Encoding: UTF-8), following the mapping in `load_data.sql`.
-4. Verify row counts with the query in step 3 of the Dataset/Method notes.
+2. Execute `schema.sql` against `olist`.
+3. Import each CSV from `data/` into its matching table (Format: CSV, Header: Yes, Delimiter: `,`, Encoding: UTF-8), following the table-to-file order in `load_data.sql`.
+4. Verify the row counts against the values listed in the Data Model section.
 
-### 2. Run the analysis queries
+### 3. Run the SQL queries
 
-Execute the files in `queries/` in numerical order against the `olist` database using `psql`, pgAdmin, DBeaver, or VS Code.
+Execute the files in `queries/` in numerical order (`01` → `09`) against the `olist` database using `psql`, pgAdmin, DBeaver, or VS Code.
 
-### 3. Power BI dashboard
+### 4. Open the Power BI dashboard
 
 1. Open `olist_dashboard.pbix` in Power BI Desktop.
-2. If prompted, connect to `localhost` / database `olist` with your local PostgreSQL credentials, or view the exported dashboard screenshots above.
+2. If prompted, connect to `localhost`, database `olist`, with your local PostgreSQL credentials.
+3. If you only want to preview the results without rebuilding the connection, refer to the exported dashboard screenshots at the top of this README.
 
 ---
 
